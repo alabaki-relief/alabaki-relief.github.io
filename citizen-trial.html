@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الاستعلام عن المساعدات</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:tahoma,arial,sans-serif}
+body{background:#f2f5f3;color:#1d2b23;padding:12px;max-width:520px;margin:auto}
+h1{font-size:20px;color:#0c6b3f;text-align:center;margin:12px 0 4px}
+.sub{text-align:center;color:#5a6b60;font-size:13px;margin-bottom:10px}
+.banner{background:#fff4d6;border:1px solid #e0c060;color:#7a5b00;border-radius:10px;padding:8px 10px;font-size:13px;text-align:center;margin-bottom:12px}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+input{width:100%;padding:12px;font-size:16px;border:1px solid #c9d4cc;border-radius:10px;margin-bottom:8px;background:#fff}
+button{width:100%;padding:12px;font-size:16px;font-weight:bold;border:0;border-radius:10px;background:#0c6b3f;color:#fff;cursor:pointer}
+.res-head{font-size:17px;font-weight:bold;color:#0c6b3f;margin-bottom:6px}
+.kv{font-size:14px;margin:3px 0;color:#33473b}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+th,td{border:1px solid #d7e0d9;padding:6px;text-align:right}
+th{background:#eef4ef}
+.none{color:#a33;text-align:center;padding:10px;font-size:14px}
+.hint{font-size:12px;color:#5a6b60;margin-top:6px;line-height:1.6;text-align:center}
+#selftest{direction:ltr;text-align:left;font-size:12px;background:#111;color:#7f7;padding:8px;border-radius:8px;display:none;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>الاستعلام عن المساعدات</h1>
+<div class="sub">قسم المواطنين — استعلام فقط</div>
+<div class="banner">⚠️ نسخة تجريبية: كل البيانات وهمية ١٠٠٪</div>
+<div class="card">
+<input id="q" inputmode="numeric" placeholder="رقم الهوية" autocomplete="off">
+<button onclick="doSearch()">استعلام</button>
+</div>
+<div id="result"></div>
+<div class="hint">هاد النظام للاستعلام فقط. للتسجيل أو الاعتراض راجع مكتب الإدارة.</div>
+<pre id="selftest"></pre>
+<script>
+"use strict";
+const DATA=[
+{id:"000000001",name:"اختبار أول",area:"منطقة وهمية 1",phone:"0000000001",aids:[{t:"طرد غذائي",d:"2026-11-05"}]},
+{id:"000000002",name:"اختبار ثاني",area:"منطقة وهمية 2",phone:"0000000002",aids:[{t:"خيمة",d:"2026-11-12"}]},
+{id:"000000003",name:"اختبار ثالث",area:"منطقة وهمية 3",phone:"0000000003",aids:[{t:"طرد غذائي",d:"2026-11-20"},{t:"بطانية",d:"2026-12-01"}]},
+{id:"000000004",name:"اختبار رابع",area:"منطقة وهمية 4",phone:"0000000004",aids:[]},
+{id:"000000005",name:"اختبار خامس",area:"منطقة وهمية 5",phone:"0000000005",aids:[{t:"حليب أطفال",d:"2026-11-28"}]}
+];
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function norm(s){const a="٠١٢٣٤٥٦٧٨٩",f="۰۱۲۳۴۵۶۷۸۹";return String(s).replace(/[٠-٩۰-۹]/g,c=>{const i=a.indexOf(c);return i>=0?i:f.indexOf(c)})}
+function findById(id){return DATA.find(x=>x.id===norm(id))||null}
+function render(r){
+  const el=document.getElementById("result");
+  if(!r){el.innerHTML='<div class="card none">لا يوجد سجل بهذا الرقم. تأكد من الرقم أو راجع مكتب الإدارة.</div>';return}
+  let h='<div class="card"><div class="res-head">'+esc(r.name)+'</div>'+
+  '<div class="kv">الهوية: <b>'+esc(r.id)+'</b></div>'+
+  '<div class="kv">المنطقة: '+esc(r.area)+'</div>'+
+  '<div class="kv">الجوال: '+esc(r.phone)+'</div>';
+  if(r.aids.length){h+='<table><tr><th>المساعدة</th><th>التاريخ</th></tr>';
+    r.aids.forEach(a=>{h+='<tr><td>'+esc(a.t)+'</td><td>'+esc(a.d)+'</td></tr>'});
+    h+='</table>'}else{h+='<div class="kv">لا مساعدات مسجلة بعد.</div>'}
+  el.innerHTML=h+'</div>';
+}
+function doSearch(){const q=document.getElementById("q").value.trim();if(!q)return;render(findById(q))}
+document.getElementById("q").addEventListener("keydown",function(e){if(e.key==="Enter")doSearch()});
+if(location.hash.length>1){const h=decodeURIComponent(location.hash.slice(1));if(h!=="selftest"){document.getElementById("q").value=h;doSearch()}}
+if(location.hash==="#selftest"){
+  const out=[];const st=document.getElementById("selftest");st.style.display="block";
+  function T(n,ok){out.push((ok?"PASS":"FAIL")+" "+n)}
+  const r=findById("000000003");
+  T("search-by-id",!!r&&r.aids.length===2);
+  T("result-has-all-fields",!!r&&r.name==="اختبار ثالث"&&r.area==="منطقة وهمية 3"&&r.phone==="0000000003");
+  T("search-miss",findById("999999999")===null);
+  T("arabic-indic-digits",findById("٠٠٠٠٠٠٠٠٣")!==null);
+  T("no-admin-functions",typeof addAid==="undefined"&&typeof doImport==="undefined"&&typeof doExport==="undefined");
+  st.textContent=out.join("\n");
+}
+</script>
+</body>
+</html>
