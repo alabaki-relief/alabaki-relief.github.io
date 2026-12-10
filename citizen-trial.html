@@ -49,7 +49,7 @@ function findById(id){return DATA.find(x=>x.id===norm(id))||null}
 function render(r){
   const el=document.getElementById("result");
   if(!r){el.innerHTML='<div class="card none">لا يوجد سجل بهذا الرقم. تأكد من الرقم أو راجع مكتب الإدارة.</div>';return}
-  let h='<div class="card"><div class="res-head">'+esc(r.name)+'</div>'+
+  let h='<div class="card"><div class="res-head">اسم المواطن: '+esc(r.name)+'</div>'+
   '<div class="kv">الهوية: <b>'+esc(r.id)+'</b></div>'+
   '<div class="kv">المنطقة: '+esc(r.area)+'</div>'+
   '<div class="kv">الجوال: '+esc(r.phone)+'</div>';
