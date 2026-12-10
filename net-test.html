@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار البحث - بيانات وهمية</title>
+<style>
+  body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#f4f1e6;color:#143850;margin:0;padding:0;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+  header{background:#143850;color:#f4f1e6;width:100%;padding:18px 0;text-align:center}
+  header h1{margin:0;font-size:20px}
+  .banner{background:#7fa337;color:#fff;width:100%;text-align:center;padding:10px;font-weight:bold;font-size:15px}
+  main{width:100%;max-width:480px;padding:24px 16px;box-sizing:border-box}
+  .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 2px 8px rgba(20,56,80,.15)}
+  label{display:block;margin-bottom:6px;font-weight:bold}
+  input[type=text]{width:100%;padding:12px;font-size:16px;border:2px solid #1e5073;border-radius:8px;box-sizing:border-box;direction:ltr;text-align:center}
+  button{width:100%;margin-top:14px;padding:14px;font-size:17px;font-weight:bold;background:#1e5073;color:#fff;border:none;border-radius:8px;cursor:pointer}
+  button:active{background:#143850}
+  #result{margin-top:18px;display:none}
+  .row{border-bottom:1px solid #e5e0d0;padding:10px 0}
+  .row:last-child{border-bottom:none}
+  .aid{background:#e9f0d8;border-radius:6px;padding:4px 8px;display:inline-block;margin:2px 0;font-size:14px}
+  .err{color:#a33;text-align:center;font-weight:bold}
+  .ok{color:#4a7015;font-weight:bold}
+</style>
+</head>
+<body>
+<header><h1>الاغاثة الانسانية - الايبكي</h1></header>
+<div class="banner">صفحة اختبار فقط - كل البيانات هنا وهمية ١٠٠٪ وليست لعائلات حقيقية</div>
+<main>
+  <div class="card">
+    <label for="q">رقم الهوية (جرّب: 000000001)</label>
+    <input type="text" id="q" inputmode="numeric" placeholder="000000001">
+    <button onclick="lookup()">بحث</button>
+    <div id="result"></div>
+  </div>
+</main>
+<script>
+var DATA=[
+ {id:"000000001",name:"اختبار أول",area:"غزة",phone:"0599000001",aid:["سلة غذائية تجريبية - 01/12/2026","طرود حليب تجريبية - 05/12/2026"]},
+ {id:"000000002",name:"اختبار ثاني",area:"رفح",phone:"0599000002",aid:["سلة غذائية تجريبية - 02/12/2026"]},
+ {id:"000000003",name:"اختبار ثالث",area:"دير البلح",phone:"0599000003",aid:["خيمة تجريبية - 03/12/2026"]},
+ {id:"000000004",name:"اختبار رابع",area:"خانيونس",phone:"0599000004",aid:["طرود حليب تجريبية - 04/12/2026"]},
+ {id:"000000005",name:"اختبار خامس",area:"النصيرات",phone:"0599000005",aid:[]}
+];
+function lookup(){
+  var q=document.getElementById('q').value.trim();
+  var r=document.getElementById('result');
+  r.style.display='block';
+  if(!q){r.innerHTML='<p class="err">أدخل رقم الهوية</p>';return;}
+  var f=DATA.filter(function(x){return x.id===q;});
+  if(!f.length){r.innerHTML='<p class="err">لا يوجد سجل لهذا الرقم (بيانات الاختبار: 000000001 إلى 000000005)</p>';return;}
+  var x=f[0];
+  var h='<div class="row"><span class="ok">تم العثور على السجل</span></div>';
+  h+='<div class="row"><b>الاسم:</b> '+x.name+'</div>';
+  h+='<div class="row"><b>المنطقة:</b> '+x.area+'</div>';
+  h+='<div class="row"><b>الجوال:</b> '+x.phone+'</div>';
+  h+='<div class="row"><b>المساعدات:</b><br>';
+  if(!x.aid.length){h+='لا مساعدات مسجلة';}else{x.aid.forEach(function(a){h+='<span class="aid">'+a+'</span><br>';});}
+  h+='</div>';
+  r.innerHTML=h;
+}
+document.getElementById('q').addEventListener('keydown',function(e){if(e.key==='Enter')lookup();});
+</script>
+</body>
+</html>
